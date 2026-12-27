@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "title": "PaperMap",
+    "text": "Turns a scientific paper into an interactive, narrated walkthrough written for a specific reader, with diagrams, a knowledge graph and Q&A. Runs with local models or cloud APIs.",
+    "category": "open-source",
+    "tags": ["Python", "LLM", "Knowledge graph", "Ollama"],
+    "image": "assets/projects/papermap.webp",
+    "url": "https://github.com/iFarhat93/papermap"
+  },
+  {
+    "title": "Tiny PyTorch NeRF",
+    "text": "A small educational implementation of Neural Radiance Fields: it learns a 3D scene from about 100 small images and renders it from new viewpoints.",
+    "category": "open-source",
+    "tags": ["Python", "PyTorch", "NeRF", "3D reconstruction"],
+    "image": "assets/projects/tiny-pytorch-nerf.webp",
+    "url": "https://github.com/iFarhat93/tiny_pytorch_nerf"
+  }
+]
