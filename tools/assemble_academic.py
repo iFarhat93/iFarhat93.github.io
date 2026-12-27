@@ -70,11 +70,20 @@ def project_card(p):
     return (f'<article class="proj" data-category="{H.escape(p["category"])}">{thumb}<div class="proj__body"><h2>{title}</h2>'
             f'<p>{H.escape(p["text"])}</p>{tags}{status}</div></article>')
 categories = list(dict.fromkeys(p['category'] for p in projects))
-projects_html = '<div class="projs">' + ''.join(map(project_card, projects)) + '</div>' if projects else '<p>Projects will be added here soon.</p>'
+projects_html = '<div class="projs">' + ''.join(map(project_card, projects)) + '</div>'
 if len(categories) > 1:
     projects_html = ('<div class="filters" role="group" aria-label="Filter projects by category"><button class="btn small" data-filter="" aria-pressed="true">all</button>'
                      + ''.join(f'<button class="btn small" data-filter="{H.escape(c)}" aria-pressed="false">{H.escape(c)}</button>' for c in categories)
                      + '</div>' + projects_html)
+
+# without projects there is no tab and no window
+projects_tab = '<a href="#projects" data-tab="projects">Projects</a>' if projects else ''
+projects_panel = f'''<section class="panel" id="panel-projects" hidden>
+      <h1 class="page__title">Projects</h1>
+      {projects_html}
+    </section>
+
+    ''' if projects else ''
 
 CSS = r'''
 /* Layout: the academicpages shell (masthead nav, left author sidebar, 925px content column) with five windows switched by tabs; the PhD window carries the 3D story. */
@@ -300,7 +309,7 @@ def page(name, email):
 <!-- body -->
 <header class="masthead"><div class="masthead__inner">
   <a class="site-title" href="#about">Ibrahim Farhat</a>
-  <nav class="nav" aria-label="Pages"><a href="#about" data-tab="about">About</a><a href="#projects" data-tab="projects">Projects</a><a href="#publications" data-tab="publications">Publications</a><a href="#phd" data-tab="phd">PhD</a><a href="#contact" data-tab="contact">Contact</a></nav>
+  <nav class="nav" aria-label="Pages"><a href="#about" data-tab="about">About</a>{projects_tab}<a href="#publications" data-tab="publications">Publications</a><a href="#phd" data-tab="phd">PhD</a><a href="#contact" data-tab="contact">Contact</a></nav>
 </div></header>
 
 <div id="main">
@@ -342,12 +351,7 @@ def page(name, email):
       </ul>
     </section>
 
-    <section class="panel" id="panel-projects" hidden>
-      <h1 class="page__title">Projects</h1>
-      {projects_html}
-    </section>
-
-    <section class="panel" id="panel-publications" hidden>
+    {projects_panel}<section class="panel" id="panel-publications" hidden>
       <h1 class="page__title">Publications</h1>
       <p>Also on <a href="https://scholar.google.com/citations?user=6gbNelQAAAAJ&amp;hl=fr&amp;oi=ao" target="_blank" rel="noopener">Google Scholar</a>.</p>
       {pubs_html}
@@ -381,8 +385,8 @@ def page(name, email):
 {script}
 <script>
 (function(){{
-  const tabs = ['about', 'projects', 'publications', 'phd', 'contact'];
   const links = Array.from(document.querySelectorAll('.nav a[data-tab]'));
+  const tabs = links.map(a => a.dataset.tab);
   function show(tab){{
     tabs.forEach(t => {{ document.getElementById('panel-' + t).hidden = (t !== tab); }});
     links.forEach(a => a.classList.toggle('active', a.dataset.tab === tab));

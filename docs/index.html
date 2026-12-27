@@ -219,7 +219,7 @@ blockquote.pub .venue{font-style:italic}
 <body>
 <header class="masthead"><div class="masthead__inner">
   <a class="site-title" href="#about">Ibrahim Farhat</a>
-  <nav class="nav" aria-label="Pages"><a href="#about" data-tab="about">About</a><a href="#projects" data-tab="projects">Projects</a><a href="#publications" data-tab="publications">Publications</a><a href="#phd" data-tab="phd">PhD</a><a href="#contact" data-tab="contact">Contact</a></nav>
+  <nav class="nav" aria-label="Pages"><a href="#about" data-tab="about">About</a><a href="#publications" data-tab="publications">Publications</a><a href="#phd" data-tab="phd">PhD</a><a href="#contact" data-tab="contact">Contact</a></nav>
 </div></header>
 
 <div id="main">
@@ -259,11 +259,6 @@ blockquote.pub .venue{font-style:italic}
         <li>Vision-language-action models: pre-training, supervised fine-tuning and reinforcement learning.</li>
         <li>Agentic coding for robotic control.</li>
       </ul>
-    </section>
-
-    <section class="panel" id="panel-projects" hidden>
-      <h1 class="page__title">Projects</h1>
-      <p>Projects will be added here soon.</p>
     </section>
 
     <section class="panel" id="panel-publications" hidden>
@@ -848,8 +843,8 @@ blockquote.pub .venue{font-style:italic}
 </script>
 <script>
 (function(){
-  const tabs = ['about', 'projects', 'publications', 'phd', 'contact'];
   const links = Array.from(document.querySelectorAll('.nav a[data-tab]'));
+  const tabs = links.map(a => a.dataset.tab);
   function show(tab){
     tabs.forEach(t => { document.getElementById('panel-' + t).hidden = (t !== tab); });
     links.forEach(a => a.classList.toggle('active', a.dataset.tab === tab));

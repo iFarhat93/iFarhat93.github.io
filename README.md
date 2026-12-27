@@ -81,8 +81,8 @@ Add an entry to the list in `content/projects.json`, then run `python -I tools/a
 ]
 ```
 
-`title`, `text` and `category` are required. Images go in `docs/assets/projects/` (16:9 works best). The filter
-buttons appear once there are two categories.
+`title`, `text` and `category` are required. Images go in `docs/assets/projects/` (16:9 works best). The Projects
+window appears once the list has an entry, and the filter buttons once there are two categories.
 
 ## Reusing it for another PhD
 
