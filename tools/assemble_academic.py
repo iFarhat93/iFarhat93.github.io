@@ -1,6 +1,6 @@
-"""Assemble the academic site (academicpages look) as one page with four windows: About, Publications, PhD, Contact.
+"""Assemble the academic site (academicpages look) as one page with five windows: About, Projects, Publications, PhD, Contact.
 
-The PhD window reuses the story page's hero, scenes, record and script; the rest is built here from content/phd.json.
+The PhD window reuses the story page's hero, scenes, record and script; the rest is built here from content/phd.json and content/projects.json.
 Writes docs/index.html (the published site), work/artifact/academic.html (fragment for claude.ai) and work/academic-local.html (same document, for local checks).
 """
 import json, re, html as H
@@ -53,8 +53,32 @@ thesis_html = (f'<h2 id="thesis">My thesis</h2><blockquote class="pub"><b>{H.esc
                f'[<a href="{H.escape(r["theses_fr_url"])}" target="_blank" rel="noopener">theses.fr</a>] [<a href="#phd">the explainer</a>]</blockquote>'
                f'<p class="abstract"><b>Abstract.</b> {H.escape(phd["abstract"])}</p>')
 
+# ---------- projects from projects.json ----------
+projects = json.loads((ROOT / 'content' / 'projects.json').read_text(encoding='utf-8'))
+def project_card(p):
+    for key in ('title', 'text', 'category'):
+        assert p.get(key), f'project without "{key}": {p}'
+    thumb = ''
+    if p.get('image'):
+        assert (ROOT / 'docs' / p['image']).is_file(), f'project image missing: docs/{p["image"]}'
+        thumb = f'<img src="{H.escape(p["image"])}" alt="" loading="lazy">'
+    title = H.escape(p['title'])
+    if p.get('url'):
+        assert p['url'].startswith('https://'), f'project url must be https: {p["url"]}'
+        title = f'<a href="{H.escape(p["url"])}" target="_blank" rel="noopener">{title}</a>'
+    status = f'<p class="proj__status">{H.escape(p["status"])}</p>' if p.get('status') else ''
+    tags = f'<p class="proj__tags">{H.escape(" · ".join(p["tags"]))}</p>' if p.get('tags') else ''
+    return (f'<article class="proj" data-category="{H.escape(p["category"])}">{thumb}<div class="proj__body"><h2>{title}</h2>'
+            f'<p>{H.escape(p["text"])}</p>{tags}{status}</div></article>')
+categories = list(dict.fromkeys(p['category'] for p in projects))
+projects_html = '<div class="projs">' + ''.join(map(project_card, projects)) + '</div>' if projects else '<p>Projects will be added here soon.</p>'
+if len(categories) > 1:
+    projects_html = ('<div class="filters" role="group" aria-label="Filter projects by category"><button class="btn small" data-filter="" aria-pressed="true">all</button>'
+                     + ''.join(f'<button class="btn small" data-filter="{H.escape(c)}" aria-pressed="false">{H.escape(c)}</button>' for c in categories)
+                     + '</div>' + projects_html)
+
 CSS = r'''
-/* Layout: the academicpages shell (masthead nav, left author sidebar, 925px content column) with four windows switched by tabs; the PhD window carries the 3D story. */
+/* Layout: the academicpages shell (masthead nav, left author sidebar, 925px content column) with five windows switched by tabs; the PhD window carries the 3D story. */
 :root{
   --bg:#ffffff; --fg:#494e52; --head:#000000; --muted:#9ba1a6; --line:#f2f3f3; --line-2:#e6e8ea; --link:#52adc8; --accent:#52adc8; --accent-ink:#ffffff;
   --surface:#ffffff; --surface-2:#f7f8f8; --shadow:rgba(0,0,0,.08);
@@ -117,6 +141,19 @@ blockquote.pub{margin:1em 0;padding:0 0 0 1em;border-left:.25em solid var(--line
 blockquote.pub .authors{color:var(--fg)}
 blockquote.pub .venue{font-style:italic}
 .abstract{font-size:.92em;color:var(--fg)}
+.filters{display:flex;flex-wrap:wrap;gap:.5em;margin-bottom:1.2em}
+.filters [aria-pressed="true"]{border-color:var(--link);color:var(--link)}
+.projs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:1.2em}
+.proj{position:relative;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);overflow:hidden;min-width:0}
+.proj:has(h2 a):hover{border-color:var(--link)}
+.proj img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--surface-2)}
+.proj__body{padding:.9em 1em}
+.proj h2{font-size:1.05em;margin:0 0 .4em}
+.proj h2 a{color:inherit;text-decoration:none}
+.proj h2 a::after{content:"";position:absolute;inset:0}
+.proj p{font-size:.9em;margin:0}
+.proj p.proj__tags,.proj p.proj__status{font-size:.78em;color:var(--muted);margin-top:.7em}
+.proj p.proj__status{color:var(--link)}
 .contact dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:.5em 1em;margin:0}
 .contact dt{color:var(--muted)} .contact dd{margin:0;display:flex;gap:.6em;align-items:center;flex-wrap:wrap}
 .copy{border:1px solid var(--line-2);background:var(--surface);border-radius:4px;padding:.15em .6em;font-size:.8em;cursor:pointer}
@@ -251,7 +288,7 @@ def page(name, email):
 <!-- body -->
 <header class="masthead"><div class="masthead__inner">
   <a class="site-title" href="#about">Ibrahim Farhat</a>
-  <nav class="nav" aria-label="Pages"><a href="#about" data-tab="about">About</a><a href="#publications" data-tab="publications">Publications</a><a href="#phd" data-tab="phd">PhD</a><a href="#contact" data-tab="contact">Contact</a></nav>
+  <nav class="nav" aria-label="Pages"><a href="#about" data-tab="about">About</a><a href="#projects" data-tab="projects">Projects</a><a href="#publications" data-tab="publications">Publications</a><a href="#phd" data-tab="phd">PhD</a><a href="#contact" data-tab="contact">Contact</a></nav>
 </div></header>
 
 <div id="main">
@@ -293,6 +330,11 @@ def page(name, email):
       </ul>
     </section>
 
+    <section class="panel" id="panel-projects" hidden>
+      <h1 class="page__title">Projects</h1>
+      {projects_html}
+    </section>
+
     <section class="panel" id="panel-publications" hidden>
       <h1 class="page__title">Publications</h1>
       <p>Also on <a href="https://scholar.google.com/citations?user=6gbNelQAAAAJ&amp;hl=fr&amp;oi=ao" target="_blank" rel="noopener">Google Scholar</a>.</p>
@@ -328,12 +370,12 @@ def page(name, email):
 {script}
 <script>
 (function(){{
-  const tabs = ['about', 'publications', 'phd', 'contact'];
+  const tabs = ['about', 'projects', 'publications', 'phd', 'contact'];
   const links = Array.from(document.querySelectorAll('.nav a[data-tab]'));
   function show(tab){{
     tabs.forEach(t => {{ document.getElementById('panel-' + t).hidden = (t !== tab); }});
     links.forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
-    document.title = (tab === 'about' ? 'Ibrahim Farhat' : {{publications: 'Publications', phd: 'My PhD', contact: 'Contact'}}[tab] + ' · Ibrahim Farhat');
+    document.title = (tab === 'about' ? 'Ibrahim Farhat' : {{projects: 'Projects', publications: 'Publications', phd: 'My PhD', contact: 'Contact'}}[tab] + ' · Ibrahim Farhat');
   }}
   function route(){{
     const h = (location.hash || '#about').slice(1);
@@ -343,6 +385,11 @@ def page(name, email):
     show('about');
   }}
   window.addEventListener('hashchange', route); route();
+  const filters = Array.from(document.querySelectorAll('[data-filter]'));
+  filters.forEach(b => b.addEventListener('click', () => {{
+    filters.forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+    document.querySelectorAll('.proj').forEach(p => {{ p.hidden = !!b.dataset.filter && p.dataset.category !== b.dataset.filter; }});
+  }}));
   const img = document.getElementById('avatar');
   img.addEventListener('error', () => {{ img.hidden = true; document.getElementById('initials').hidden = false; }});
   if (img.complete && img.naturalWidth === 0) {{ img.hidden = true; document.getElementById('initials').hidden = false; }}

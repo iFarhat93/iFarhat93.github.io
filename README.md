@@ -1,6 +1,6 @@
 # Ibrahim Farhat — academic site
 
-A small static site with four windows: **About**, **Publications**, **PhD** and **Contact**. The PhD window explains
+A small static site with five windows: **About**, **Projects**, **Publications**, **PhD** and **Contact**. The PhD window explains
 the thesis *Efficient hardware designs of the new Versatile Video Coding (VVC) tools for ASIC platforms*
 (INSA Rennes / IETR, defended 31 May 2022, HAL `tel-04477217`) in ten scenes, with animated figures, a “Go deeper”
 fold under each scene and an optional voice-over.
@@ -9,7 +9,7 @@ The site is served as is from `docs/` by GitHub Pages: https://ifarhat93.github.
 
 | path | what it is |
 |------|------------|
-| `docs/index.html` | The whole site, one page. The windows are hash routes: `#about`, `#publications`, `#phd`, `#contact`. |
+| `docs/index.html` | The whole site, one page. The windows are hash routes: `#about`, `#projects`, `#publications`, `#phd`, `#contact`. |
 | `docs/assets/` | The photo, the thesis figures used in the PhD window, and the ten narration MP3s. |
 
 Everything is relative paths and static files: no build step is needed to serve it, and the page works from disk,
@@ -32,7 +32,8 @@ folder: `/docs` → Save.** The site appears at `https://<you>.github.io/<repo>/
 ```
 content/        what a human writes
   phd.json        record, people, organisations, timeline, publications, news, sources
-  story.json      the ten scene narrations
+  projects.json   the cards of the Projects window (see below)
+  story.json      the ten scene narrations (longer than the text on the page)
   steps.json      the 21-step walkthrough (preview only)
   glossary.json   terms and one-line definitions (preview only)
 tools/          the pipeline
@@ -59,6 +60,27 @@ uv run --python 3.12 --with edge-tts python -I tools/make_audio.py --set story
 # the site
 python -I tools/assemble_academic.py
 ```
+
+## Adding a project
+
+Add an entry to the list in `content/projects.json`, then run `python -I tools/assemble_academic.py`:
+
+```json
+[
+  {
+    "title": "Project name",
+    "text": "One sentence on what it does.",
+    "category": "professional",
+    "tags": ["Python", "Robotics"],
+    "image": "assets/projects/name.png",
+    "url": "https://github.com/...",
+    "status": "Work in progress"
+  }
+]
+```
+
+`title`, `text` and `category` are required. Images go in `docs/assets/projects/` (16:9 works best). The filter
+buttons appear once there are two categories.
 
 ## Reusing it for another PhD
 
