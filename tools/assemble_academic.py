@@ -24,7 +24,6 @@ LINK = re.compile(r'\s*<a class="btn[^"]*" href="(?:explainer|platforms)\.html[^
 hero, main, record = LINK.sub('', hero), LINK.sub('', main), LINK.sub('', record)
 assert 'explainer.html' not in hero + main + record and 'platforms.html' not in hero + main + record, 'cross-links remain'
 audio = '<audio id="aud" preload="none"></audio>'
-three = re.search(r'<script src="https://cdnjs\.cloudflare\.com/ajax/libs/three\.js/[^>]*></script>', story).group(0)
 script = re.search(r'<script>\s*\(function\(\)\{.*?\}\)\(\);\s*</script>', story, re.S).group(0)
 durations = {}
 for cues in sorted((ROOT / 'work' / 'audio').glob('scene-*.cues.json')):
@@ -82,7 +81,7 @@ CSS = r'''
 :root{
   --bg:#ffffff; --fg:#494e52; --head:#000000; --muted:#9ba1a6; --line:#f2f3f3; --line-2:#e6e8ea; --link:#52adc8; --accent:#52adc8; --accent-ink:#ffffff;
   --surface:#ffffff; --surface-2:#f7f8f8; --shadow:rgba(0,0,0,.08);
-  --c3-die:#3d4348; --c3-pin:#aab0b5; --c3-block:#b3b9be; --c3-accent:#52adc8; --c3-glow:#9fdcee; --c3-blue:#586e75; --c3-green:#cb4b16;
+  --c3-block:#b3b9be; --c3-accent:#52adc8; --c3-blue:#586e75; --c3-green:#cb4b16;
   --c3-dim:#e3e6e8; --c3-y:#b3b9be; --c3-cr:#f89406; --c3-cb:#52adc8; --c3-rail:#e9ebed; --bar:#bdc1c4;
   --sans:-apple-system,"Segoe UI",Roboto,"Helvetica Neue","Lucida Grande",Arial,sans-serif; --mono:Monaco,Consolas,"Lucida Console",monospace;
 }
@@ -182,12 +181,25 @@ blockquote.pub .venue{font-style:italic}
 .legend{display:flex;flex-wrap:wrap;gap:1em;font-size:.82em;color:var(--muted);margin-top:.5em}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:.4em}
 .hint{font-size:.7em;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);position:absolute;right:.6em;top:.5em;z-index:2}
-.c3d{position:relative;width:100%;height:360px;min-width:0;touch-action:pan-y;cursor:grab;overflow:hidden;border:1px solid var(--line-2);border-radius:4px;background:var(--surface-2)}
+.c3d{display:block;position:relative;width:100%;height:360px;min-width:0;cursor:grab;overflow:hidden;border:1px solid var(--line-2);border-radius:4px;background:var(--surface-2);--poster-color:transparent}
 .c3d:active{cursor:grabbing}
-.c3d canvas{display:block;position:relative;image-rendering:-moz-crisp-edges;image-rendering:crisp-edges;image-rendering:pixelated}
-.c3d.no3d::after{content:"3D view needs WebGL; the figures in “Go deeper” show the same thing.";position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.9em;padding:1em;text-align:center}
-.l3d{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:none;font-size:.68em;padding:.2em .5em;border-radius:3px;background:color-mix(in oklab,var(--surface) 90%,transparent);color:var(--head);border:1px solid var(--line-2);white-space:nowrap;will-change:transform}
-.l3d.acc{border-color:var(--accent);color:var(--accent);font-weight:600}
+.c3d .poster{display:block;box-sizing:border-box;width:100%;height:100%;object-fit:contain;padding:4%}
+.l3d{width:0;height:0;pointer-events:none}
+.c3d:not([data-ready]) .l3d{display:none}
+.l3d span{position:absolute;left:0;bottom:var(--stem,34px);transform:translateX(-50%);font-size:.68em;padding:.2em .5em;border-radius:3px;color:var(--head);background:color-mix(in oklab,var(--surface) 90%,transparent);border:1px solid var(--line-2);white-space:nowrap}
+.l3d::after{content:"";position:absolute;left:0;bottom:0;height:var(--stem,34px);border-left:1px solid var(--muted)}
+.l3d.acc span{border-color:var(--accent);color:var(--accent);font-weight:700}
+.l3d.acc::after{border-color:var(--accent)}
+.l3d.back{--stem:52px}
+.l3d.back span{transform:translateX(-75%)}
+.l3d.high{--stem:58px}
+.l3d.high span,.l3d.far span{transform:translateX(-12%)}
+/* the front labels hang below their block, side by side */
+.l3d.left span,.l3d.right span{bottom:auto;top:var(--drop,62px)}
+.l3d.left span{transform:translateX(-85%)}
+.l3d.right span{transform:translateX(-10%)}
+.l3d.left::after,.l3d.right::after{bottom:auto;top:0;height:var(--drop,62px)}
+@media (max-width:640px){ .l3d:not(.acc){display:none} .l3d.left{--drop:78px} .l3d.right{--drop:48px} }
 .stage-label{position:absolute;left:.7em;bottom:.6em;font-size:.8em;background:color-mix(in oklab,var(--surface) 92%,transparent);border:1px solid var(--line-2);border-radius:3px;padding:.3em .6em;max-width:calc(100% - 1.4em)}
 .stage-tools{position:absolute;right:.6em;top:.5em;display:flex;gap:.3em;z-index:2}
 .stage-tools button{border:1px solid var(--line-2);background:color-mix(in oklab,var(--surface) 92%,transparent);border-radius:3px;padding:.25em .5em;font-size:.72em;cursor:pointer}
@@ -366,7 +378,6 @@ def page(name, email):
 
 <div class="page__end"></div>
 {audio}
-{three}
 {script}
 <script>
 (function(){{
@@ -426,6 +437,8 @@ for fig in sorted(set(re.findall(r'assets/figures/(fig_[\w]+\.png)', out))):
         if src.exists(): dst.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(src, dst)
         else: missing.append(fig)
 assert not missing, f'figures missing from work/figures: {missing}'
+for name in ('model.glb', 'poster.webp', 'model-viewer.min.js', 'meshopt_decoder.js'):
+    assert (DOCS / 'assets' / 'chip' / name).exists(), f'{name} missing: run tools/chip/build.sh'
 for sid in durations:
     assert (DOCS / 'assets' / 'audio' / f'scene-{sid}.mp3').exists(), f'scene-{sid}.mp3 missing'
 print('docs/index.html written;', len(out) // 1024, 'KB; publications', len(phd['publications']), 'years', years)

@@ -103,6 +103,7 @@ def main():
     emit("platforms", plat)
 
     copied = copy_figures(figs)
+    shutil.copytree(ROOT / 'docs' / 'assets' / 'chip', DOCS / 'assets' / 'chip', dirs_exist_ok=True)
     print(f"work/preview/: index, explainer ({len(steps['steps'])} steps, audio {with_audio}/{len(steps['steps'])}, "
           f"{total/60:.1f} min), platforms · figures copied: {copied} · scene audio: {len(durations)}")
 

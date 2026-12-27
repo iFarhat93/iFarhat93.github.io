@@ -7,7 +7,7 @@
   --accent:#FA500F; --accent-ink:#FFFAEB; --ink:#1E1E1E; --ink-fg:#FFFAEB; --link:#1E1E1E;
   --y:#FFD800; --ol:#FFAF00; --o:#FF8205; --od:#FA500F; --r:#E10500;
   --grid:rgba(30,30,30,.06); --bar:#CFC5A7; --shadow:rgba(250,80,15,.12);
-  --c3-die:#1E1E1E; --c3-pin:#C4B995; --c3-block:#BDB28C; --c3-accent:#FF8205; --c3-glow:#FFD800; --c3-blue:#1E1E1E; --c3-green:#E10500;
+  --c3-block:#BDB28C; --c3-accent:#FF8205; --c3-blue:#1E1E1E; --c3-green:#E10500;
   --c3-dim:#EBE3C9; --c3-y:#BDB28C; --c3-cr:#FA500F; --c3-cb:#FFD800; --c3-rail:#E9E2CB;
   --display:Arial,"Helvetica Neue",Helvetica,sans-serif;
   --body:Arial,"Helvetica Neue",Helvetica,sans-serif;
@@ -16,11 +16,11 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){ --bg:#1E1E1E; --surface:#262320; --surface-2:#332e27; --fg:#FFFAEB; --muted:#b5ad99; --line:#4a4337;
     --accent:#FF8205; --accent-ink:#1E1E1E; --ink:#FFFAEB; --ink-fg:#1E1E1E; --link:#FFFAEB; --grid:rgba(255,250,235,.05); --bar:#6b6557; --shadow:rgba(0,0,0,.35);
-    --c3-die:#000000; --c3-pin:#4a4337; --c3-block:#5a5244; --c3-dim:#2e2a24; --c3-y:#5a5244; --c3-rail:#2a2622; --c3-blue:#FFF0C3; --c3-green:#FFD800; color-scheme:dark }
+    --c3-block:#5a5244; --c3-dim:#2e2a24; --c3-y:#5a5244; --c3-rail:#2a2622; --c3-blue:#FFF0C3; --c3-green:#FFD800; color-scheme:dark }
 }
 :root[data-theme="dark"]{ --bg:#1E1E1E; --surface:#262320; --surface-2:#332e27; --fg:#FFFAEB; --muted:#b5ad99; --line:#4a4337;
     --accent:#FF8205; --accent-ink:#1E1E1E; --ink:#FFFAEB; --ink-fg:#1E1E1E; --link:#FFFAEB; --grid:rgba(255,250,235,.05); --bar:#6b6557; --shadow:rgba(0,0,0,.35);
-    --c3-die:#000000; --c3-pin:#4a4337; --c3-block:#5a5244; --c3-dim:#2e2a24; --c3-y:#5a5244; --c3-rail:#2a2622; --c3-blue:#FFF0C3; --c3-green:#FFD800; color-scheme:dark }
+    --c3-block:#5a5244; --c3-dim:#2e2a24; --c3-y:#5a5244; --c3-rail:#2a2622; --c3-blue:#FFF0C3; --c3-green:#FFD800; color-scheme:dark }
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -70,14 +70,26 @@ button{font:inherit;color:inherit}
 .mosaic{position:absolute;left:0;right:0;bottom:0;height:24px;display:block}
 .mosaic svg{display:block;width:100%;height:100%}
 
-/* 3D host + overlay labels: low-resolution render, upscaled without smoothing */
-.c3d{position:relative;width:100%;height:380px;min-width:0;touch-action:pan-y;cursor:grab;overflow:hidden;border:1px solid var(--line);background:var(--surface-2);box-shadow:0 12px 32px var(--shadow)}
-.c3d::before{content:"";position:absolute;left:8px;top:8px;width:30px;height:6px;background:linear-gradient(90deg,var(--y) 0 20%,var(--ol) 20% 40%,var(--o) 40% 60%,var(--od) 60% 80%,var(--r) 80%);z-index:2}
+/* 3D chip: <model-viewer> with HTML labels */
+.c3d{display:block;position:relative;width:100%;height:360px;min-width:0;cursor:grab;overflow:hidden;border:1px solid var(--line);background:var(--surface-2);--poster-color:transparent}
 .c3d:active{cursor:grabbing}
-.c3d canvas{display:block;position:relative;image-rendering:-moz-crisp-edges;image-rendering:crisp-edges;image-rendering:pixelated}
-.c3d.no3d::after{content:"3D view needs WebGL; the figures in “Go deeper” show the same thing.";position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.9rem;padding:20px;text-align:center}
-.l3d{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:none;font-size:.64rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 7px;background:color-mix(in oklab,var(--surface) 90%,transparent);color:var(--fg);border:1px solid var(--line);white-space:nowrap;will-change:transform}
-.l3d.acc{border-color:var(--accent);color:var(--accent)}
+.c3d .poster{display:block;box-sizing:border-box;width:100%;height:100%;object-fit:contain;padding:4%}
+.l3d{width:0;height:0;pointer-events:none}
+.c3d:not([data-ready]) .l3d{display:none}
+.l3d span{position:absolute;left:0;bottom:var(--stem,34px);transform:translateX(-50%);font-size:.64rem;font-weight:700;padding:4px 7px;color:var(--fg);background:color-mix(in oklab,var(--surface) 90%,transparent);border:1px solid var(--line);white-space:nowrap}
+.l3d::after{content:"";position:absolute;left:0;bottom:0;height:var(--stem,34px);border-left:1px solid var(--muted)}
+.l3d.acc span{border-color:var(--accent);color:var(--accent);font-weight:700}
+.l3d.acc::after{border-color:var(--accent)}
+.l3d.back{--stem:52px}
+.l3d.back span{transform:translateX(-75%)}
+.l3d.high{--stem:58px}
+.l3d.high span,.l3d.far span{transform:translateX(-12%)}
+/* the front labels hang below their block, side by side */
+.l3d.left span,.l3d.right span{bottom:auto;top:var(--drop,62px)}
+.l3d.left span{transform:translateX(-85%)}
+.l3d.right span{transform:translateX(-10%)}
+.l3d.left::after,.l3d.right::after{bottom:auto;top:0;height:var(--drop,62px)}
+@media (max-width:640px){ .l3d:not(.acc){display:none} .l3d.left{--drop:78px} .l3d.right{--drop:48px} }
 .stage-label{position:absolute;left:12px;bottom:10px;font-size:.82rem;font-weight:700;background:color-mix(in oklab,var(--surface) 92%,transparent);border:1px solid var(--line);padding:6px 10px;max-width:calc(100% - 24px)}
 .stage-tools{position:absolute;right:10px;top:10px;display:flex;gap:4px;z-index:2}
 .stage-tools button{border:1px solid var(--line);background:color-mix(in oklab,var(--surface) 92%,transparent);padding:5px 8px;font-size:.62rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
@@ -211,9 +223,19 @@ footer .wrap{display:grid;gap:6px}
       </div>
     </div>
     <div class="hero3d">
-      <div class="c3d" id="chip3d" aria-label="3D model of the codec chip; the blocks designed in this thesis are highlighted" role="img"></div>
+      <model-viewer class="c3d" id="chip3d" src="assets/chip/model.glb" alt="3D model of an opened chip: gold wires around a silicon die, with the three blocks designed in this thesis raised and coloured"
+          camera-controls disable-zoom disable-pan touch-action="pan-y" interaction-prompt="none" camera-orbit="-23deg 45deg 77%" min-camera-orbit="auto 5deg 40%" max-camera-orbit="auto 80deg auto" field-of-view="26deg"
+          shadow-intensity="0.7" shadow-softness="0.9">
+          <img class="poster" slot="poster" src="assets/chip/poster.webp" alt="" width="933" height="619">
+          <div slot="progress-bar"></div>
+          <div class="l3d acc back" slot="hotspot-transform" data-position="-0.0025 0.00225 -0.0027"><span>Transform · MTS · LFNST</span></div>
+          <div class="l3d acc left" slot="hotspot-inverse" data-position="-0.0025 0.00225 0.0025"><span>Inverse transform · iMTS · iLFNST</span></div>
+          <div class="l3d acc right" slot="hotspot-alf" data-position="0.0001 0.00225 0.0025"><span>ALF filter · ALF decision</span></div>
+          <div class="l3d high" slot="hotspot-memory" data-position="0.0029 0.00187 -0.0024"><span>Reference picture memory</span></div>
+          <div class="l3d far" slot="hotspot-cpu" data-position="0.0029 0.00187 0.0012"><span>Control CPU · bitstream I/O</span></div>
+        </model-viewer>
       <span class="hint">drag to rotate</span>
-      <div class="legend"><span><i style="background:var(--c3-accent)"></i>the blocks I designed</span><span><i style="background:var(--c3-block)"></i>the rest of the chip, simplified</span></div>
+      <div class="legend"><span><i style="background:var(--c3-accent)"></i>the blocks I designed</span><span><i style="background:var(--c3-block)"></i>the rest of the chip, simplified; the package is generic</span></div>
     </div>
   </div>
   <div class="mosaic" id="mosaic" aria-hidden="true"></div>
@@ -521,78 +543,28 @@ footer .wrap{display:grid;gap:6px}
 
 <audio id="aud" preload="none"></audio>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 (function(){
   const SCENE_AUDIO = __SCENE_AUDIO__;
   const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const T = window.THREE;
   const fmt = (v, d) => Number(v).toLocaleString('en-US', {maximumFractionDigits: d == null ? 0 : d, minimumFractionDigits: d == null ? 0 : d});
   const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888888';
-  const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } })();
-  const has3D = !!T && hasGL;
-  const PIX = 0.5; // render at half resolution and let CSS upscale without smoothing: the pixel look
 
-  /* ---------- the one 3D view: the chip in the hero ---------- */
-  const MATS = [];
-  function mat(token, opts){
-    const m = new T.MeshStandardMaterial(Object.assign({color: new T.Color(cssVar(token)), roughness: 0.6, metalness: 0.05}, opts || {}));
-    m.userData.token = token; if (opts && opts.emissiveToken) { m.emissive = new T.Color(cssVar(opts.emissiveToken)); m.userData.emissiveToken = opts.emissiveToken; }
-    MATS.push(m); return m;
-  }
-  function recolor(){ MATS.forEach(m => { m.color.set(cssVar(m.userData.token)); if (m.userData.emissiveToken) m.emissive.set(cssVar(m.userData.emissiveToken)); }); VIEWS.forEach(v => v.render()); }
-  if (window.matchMedia) { const mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', recolor); }
-  new MutationObserver(recolor).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
-  const VIEWS = [];
-  function view(id, cfg){
-    const host = document.getElementById(id); if (!host) return null;
-    if (!has3D) { host.classList.add('no3d'); return null; }
-    const renderer = new T.WebGLRenderer({antialias: false, alpha: true, powerPreference: 'low-power'});
-    renderer.setPixelRatio(PIX); renderer.outputEncoding = T.sRGBEncoding;
-    host.insertBefore(renderer.domElement, host.firstChild);
-    const scene = new T.Scene();
-    const camera = new T.PerspectiveCamera(cfg.fov || 32, 1, 0.1, 100);
-    camera.position.set.apply(camera.position, cfg.cam); camera.lookAt(new T.Vector3().fromArray(cfg.look || [0, 0, 0]));
-    scene.add(new T.HemisphereLight(0xffffff, 0x3a4252, 0.95));
-    const key = new T.DirectionalLight(0xffffff, 0.8); key.position.set(4, 9, 6); scene.add(key);
-    const fill = new T.DirectionalLight(0xffffff, 0.35); fill.position.set(-6, 4, -5); scene.add(fill);
-    const root = new T.Group(); scene.add(root);
-    const v = {id, host, renderer, scene, camera, root, ry: cfg.ry || 0, rx: cfg.rx || 0, spin: REDUCED ? 0 : (cfg.spin == null ? 0.12 : cfg.spin), t: 0, visible: false, labels: [], update: cfg.update || null, drag: false};
-    let px = 0, py = 0;
-    host.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; v.drag = true; px = e.clientX; py = e.clientY; try { host.setPointerCapture(e.pointerId); } catch (err) {} });
-    host.addEventListener('pointermove', e => { if (!v.drag) return; v.ry += (e.clientX - px) * 0.008; v.rx = clamp(v.rx + (e.clientY - py) * 0.004, -0.5, 0.9); px = e.clientX; py = e.clientY; if (!v.visible) v.render(); });
-    const up = () => { v.drag = false; }; host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up); host.addEventListener('lostpointercapture', up);
-    function resize(){ const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%'; camera.aspect = w / h; camera.updateProjectionMatrix(); v.render(); }
-    new ResizeObserver(resize).observe(host);
-    v.label = (pos, text, cls) => { const el = document.createElement('div'); el.className = 'l3d' + (cls ? ' ' + cls : ''); el.textContent = text; host.appendChild(el); v.labels.push({pos: new T.Vector3().fromArray(pos), el}); return el; };
-    const tmp = new T.Vector3();
-    v.render = () => {
-      root.rotation.x = v.rx; root.rotation.y = v.ry; renderer.render(scene, camera);
-      const w = host.clientWidth, h = host.clientHeight;
-      v.labels.forEach(l => { tmp.copy(l.pos); root.localToWorld(tmp); tmp.project(camera); const x = (tmp.x * 0.5 + 0.5) * w, y = (-tmp.y * 0.5 + 0.5) * h; l.el.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; l.el.style.opacity = tmp.z < 1 ? 1 : 0; });
+  /* ---------- the 3D chip in the hero: the viewer is downloaded only when the chip is on screen ---------- */
+  (function(){
+    const chip = document.getElementById('chip3d'); if (!chip) return;
+    chip.addEventListener('poster-dismissed', () => { chip.dataset.ready = 'yes'; document.documentElement.dataset.ready = 'yes'; });
+    const start = () => {
+      const base = new URL('assets/chip/', document.baseURI).href;
+      window.ModelViewerElement = {meshoptDecoderLocation: base + 'meshopt_decoder.js'};
+      const tag = document.createElement('script'); tag.type = 'module'; tag.src = base + 'model-viewer.min.js'; document.head.appendChild(tag);
     };
-    VIEWS.push(v); if (cfg.build) cfg.build(v); resize();
-    return v;
-  }
-  const box = (w, h, d, m, baseAnchored) => { const g = new T.BoxGeometry(w, h, d); if (baseAnchored) g.translate(0, h / 2, 0); return new T.Mesh(g, m); };
-  view('chip3d', {cam: [0, 9, 13], look: [0, 0, 0], fov: 30, spin: 0.1, ry: -0.55, build(v){
-    const die = box(12, 0.5, 8, mat('--c3-die', {roughness: 0.4, metalness: 0.3})); die.position.y = -0.25; v.root.add(die);
-    const pinM = mat('--c3-pin', {metalness: 0.6, roughness: 0.35});
-    for (let i = 0; i < 16; i++) { for (const s of [-1, 1]) { const p = box(0.32, 0.14, 0.5, pinM); p.position.set(-5.6 + i * 0.75, -0.4, s * 4.22); v.root.add(p); } }
-    for (let i = 0; i < 10; i++) { for (const s of [-1, 1]) { const p = box(0.5, 0.14, 0.32, pinM); p.position.set(s * 6.22, -0.4, -3.4 + i * 0.75); v.root.add(p); } }
-    const blockM = mat('--c3-block', {roughness: 0.7});
-    const accM = mat('--c3-accent', {emissiveToken: '--c3-glow', emissiveIntensity: 0.25, roughness: 0.5});
-    const B = [
-      ['Video input', -4.9, -2.9, 1.9, 1.2], ['Motion estimation', -4.9, -1.1, 1.9, 1.8], ['Intra / inter prediction', -4.9, 1.6, 1.9, 2.6],
-      ['Transform · MTS · LFNST', -2.5, -2.7, 2.2, 1.6, 1], ['Quantisation', -2.5, -0.95, 2.2, 1.0], ['Inverse transform · iMTS · iLFNST', -2.5, 1.0, 2.2, 2.0, 1],
-      ['Entropy coding', 0.1, -2.7, 2.2, 1.6], ['Deblocking · SAO', 0.1, -0.95, 2.2, 1.0], ['ALF filter · ALF decision', 0.1, 1.4, 2.2, 2.4, 1],
-      ['Reference picture memory', 2.9, -2.5, 2.4, 2.0], ['Control CPU · bitstream I/O', 2.9, 1.0, 2.4, 3.2], ['High-speed I/O', 5.1, 0, 1.4, 6.6]
-    ];
-    B.forEach(b => { const m = box(b[3], b[5] ? 0.62 : 0.42, b[4], b[5] ? accM : blockM, true); m.position.set(b[1], 0, b[2]); v.root.add(m); if (b[5] || /Prediction|Entropy|Control|Reference/.test(b[0])) v.label([b[1], (b[5] ? 0.62 : 0.42) + 0.35, b[2]], b[0], b[5] ? 'acc' : ''); });
-    v.accM = accM;
-  }, update(t, dt, v){ v.accM.emissiveIntensity = 0.22 + 0.18 * Math.sin(t * 2.2); }});
+    if (!('IntersectionObserver' in window)) { start(); return; }
+    const io = new IntersectionObserver(entries => { if (entries.some(en => en.isIntersecting)) { io.disconnect(); start(); } });
+    io.observe(chip);
+  })();
 
   /* ---------- 2D animated figures (SVG built in place) ---------- */
   const NS = 'http://www.w3.org/2000/svg';
@@ -725,15 +697,14 @@ footer .wrap{display:grid;gap:6px}
   let lastT = performance.now();
   function loop(now){
     const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
-    VIEWS.forEach(v => { if (!v.visible) return; v.t += dt; if (!v.drag) v.ry += v.spin * dt; if (v.update) v.update(v.t, dt, v); v.render(); });
     ANIMS.forEach(a => { if (!a.visible || !a.update) return; a.t += dt; a.update(a.t, dt, a); });
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(entries => entries.forEach(en => { const v = VIEWS.find(x => x.host === en.target) || ANIMS.find(x => x.host === en.target); if (v) v.visible = en.isIntersecting; }), {threshold: 0.05});
-    VIEWS.forEach(v => io.observe(v.host)); ANIMS.forEach(a => io.observe(a.host));
-  } else { VIEWS.forEach(v => v.visible = true); ANIMS.forEach(a => a.visible = true); }
+    const io = new IntersectionObserver(entries => entries.forEach(en => { const v = ANIMS.find(x => x.host === en.target); if (v) v.visible = en.isIntersecting; }), {threshold: 0.05});
+    ANIMS.forEach(a => io.observe(a.host));
+  } else { ANIMS.forEach(a => a.visible = true); }
 
   /* ---------- animated SVG charts ---------- */
   function logBars(el, rows, opt){

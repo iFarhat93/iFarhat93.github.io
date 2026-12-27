@@ -10,11 +10,11 @@ The site is served as is from `docs/` by GitHub Pages: https://ifarhat93.github.
 | path | what it is |
 |------|------------|
 | `docs/index.html` | The whole site, one page. The windows are hash routes: `#about`, `#projects`, `#publications`, `#phd`, `#contact`. |
-| `docs/assets/` | The photo, the thesis figures used in the PhD window, and the ten narration MP3s. |
+| `docs/assets/` | The photo, the thesis figures used in the PhD window, the 3D chip (`chip/`) and the ten narration MP3s. |
 
-Everything is relative paths and static files: no build step is needed to serve it, and the page works from disk,
-from `python -m http.server --directory docs`, or from GitHub Pages. The only external resource is three.js from
-cdnjs, loaded with a subresource-integrity hash.
+Everything is relative paths and static files, with no external resources: no build step is needed to serve it. Opened
+straight from disk, the page shows a still image of the 3D chip; to turn it, use GitHub Pages or
+`python -m http.server --directory docs`.
 
 ## Publish on GitHub Pages
 
@@ -39,6 +39,8 @@ content/        what a human writes
 tools/          the pipeline
   pages/story.html        the story: hero with the chip model, ten scenes, animated SVG figures, record
   assemble_academic.py    builds the site: docs/index.html (and work/artifact/academic.html for claude.ai)
+  chip/model.js           the 3D chip, modelled in code; chip/build.sh exports it to docs/assets/chip/ (needs Node and
+                          the 3d-design skill)
   make_audio.py           narration MP3 + sentence timings (edge-tts, free neural voices), only for changed text
   scan_pdf.py             page thumbnails + an index of every figure/table caption of a PDF
   extract_figures.py      crops each figure to PNG by locating its caption
